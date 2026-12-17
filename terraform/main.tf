@@ -323,7 +323,7 @@ resource "aws_iam_role_policy" "ecs_task_execution_findwork_secret" {
   })
 }
 
-# --- EC2 Launch Template (t2.micro - Free Tier) ---
+# --- EC2 Launch Template (t3.small: also runs job-matcher, which needs the extra memory) ---
 data "aws_ssm_parameter" "ecs_ami" {
   name = "/aws/service/ecs/optimized-ami/amazon-linux-2023/recommended/image_id"
 }
@@ -331,7 +331,7 @@ data "aws_ssm_parameter" "ecs_ami" {
 resource "aws_launch_template" "ecs_lt" {
   name_prefix   = "${var.project_name}-lt"
   image_id      = data.aws_ssm_parameter.ecs_ami.value
-  instance_type = "t2.micro"
+  instance_type = "t3.small"
 
   iam_instance_profile {
     name = aws_iam_instance_profile.ecs_instance_profile.name
@@ -349,7 +349,7 @@ resource "aws_launch_template" "ecs_lt" {
   )
 }
 
-# --- Auto Scaling Group (1 t2.micro instance) ---
+# --- Auto Scaling Group (1 instance) ---
 resource "aws_autoscaling_group" "ecs_asg" {
   desired_capacity    = 1
   min_size            = 1
